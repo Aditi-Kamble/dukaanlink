@@ -1,4 +1,4 @@
-    .store-header {
+.store-header {
   margin: var(--space-3) 0;
 }
 
@@ -10,4 +10,41 @@
 .store-header p {
   margin: 0;
   color: var(--color-muted);
+}
+
+.store-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.store-count {
+  margin: 0 0 var(--space-2);
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+
+.empty-state {
+  text-align: center;
+  padding: var(--space-4) var(--space-2);
+  background: var(--color-surface);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius);
+}
+
+.empty-state p {
+  margin-top: 0;
+  color: var(--color-muted);
+}
+
+@media (min-width: 768px) {
+  .store-toolbar {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .store-toolbar .search-bar {
+    flex: 0 1 320px;
+  }
 }
