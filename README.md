@@ -1,16 +1,47 @@
-# React + Vite
+# DukaanLink
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A no-code storefront builder for small Indian sellers such as home bakers, tiffin services and tailors. A seller creates a mobile-friendly catalogue in minutes, shares it by link, and receives customer orders as a formatted WhatsApp message.
 
-Currently, two official plugins are available:
+**Status:** In development (Phase 1 complete: project setup and routing)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## The problem
 
-## React Compiler
+Small sellers take orders over WhatsApp and lose them in long chat threads. They have no clean catalogue and cannot afford a developer or a platform with high commission.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Planned features
 
-## Expanding the ESLint configuration
+**Seller:** store setup, product manager, live preview, shareable link and QR code
+**Customer:** responsive catalogue, search and filters, cart, one-tap order on WhatsApp
+**Extras:** Hindi/Marathi toggle, themes, dark mode, installable PWA
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Tech stack
+
+- React (Vite)
+- React Router
+- HTML and CSS (CSS variables, mobile-first)
+
+## Run locally
+
+```bash
+git clone https://github.com/Aditi-Kamble/dukaanlink.git
+cd dukaanlink
+npm install
+npm run dev
+```
+
+## Project structure
+
+```
+src/
+  components/   reusable UI
+  pages/        route-level screens
+  context/      shared state
+  hooks/        custom hooks
+  utils/        helper functions
+  data/         sample data
+  styles/       global CSS and design tokens
+```
+
+## Author
+
+Aditi Kamble
