@@ -12,7 +12,10 @@ A running record of how DukaanLink is being built: what I built, which problems 
 | 2B | Search and category filters | Done |
 | 3A | Cart state: Context API, useReducer, Add to cart, navbar badge | Done |
 | 3B | Cart page, quantity controls, WhatsApp order | Done |
-| 4 | Seller builder (store setup, product manager, live preview) | Next |
+| 4A | Store state: StoreContext for store and products | Done |
+| 4B | Seller store setup form with theme colour | Done |
+| 4C | Product manager (add, edit, delete) | Next |
+| 4D | Live preview | Planned |
 | 5 | Persistence (localStorage, then Firebase) | Planned |
 | 6 | Themes, Hindi/Marathi toggle, dark mode | Planned |
 | 7 | PWA, accessibility, performance | Planned |
@@ -125,7 +128,7 @@ A running record of how DukaanLink is being built: what I built, which problems 
 
 **Key design decisions**
 - **State lives in `Storefront`** (lifting state up) because the search box, the chips and the grid all depend on it.
-- **`filteredProducts` and `categories` are derived, not stored in state.** They are computed from `sampleProducts`, `searchTerm` and `activeCategory`, which avoids duplicate state going out of sync.
+- **`filteredProducts` and `categories` are derived, not stored in state.** They are computed from the products, `searchTerm` and `activeCategory`, which avoids duplicate state going out of sync.
 - **`SearchBar` and `CategoryFilter` are presentational components.** They only receive props and call callbacks, which makes them reusable.
 - **`filter()` returns a new array** and never mutates the original data.
 
@@ -197,8 +200,8 @@ A running record of how DukaanLink is being built: what I built, which problems 
 **Problems I hit and how I solved them**
 
 1. **Risk of publishing my real phone number.**
-   To test the WhatsApp flow I needed a real number in `sampleStore.whatsappNumber`, but the repository is public.
-   *Fix:* test locally with a real number, change it back to a fake one afterwards, and run `git diff src/data/sampleProducts.js` before every commit. In Phase 4 the seller will enter the number in a setup form, so no number will live in the code.
+   To test the WhatsApp flow I needed a real number in the store data, but the repository is public.
+   *Fix:* test locally with a real number, change it back to a fake one afterwards, and run `git diff src/data/sampleProducts.js` before every commit. In Phase 4 the seller enters the number in a setup form, so no number lives in the code.
 
 **What I learned**
 - How a WhatsApp deep link (`wa.me`) works and the required phone format (country code, digits only)
@@ -212,12 +215,49 @@ A running record of how DukaanLink is being built: what I built, which problems 
 
 ---
 
-## Next: Phase 4, Seller builder
+## Phase 4A and 4B: Store state and seller setup (13 Dec 2026)
 
-- Store setup form: name, tagline, WhatsApp number, theme colour
-- Product manager: add, edit and delete products (CRUD)
-- Live preview of the storefront while the seller edits
-- Move the store and product data out of the sample file into shared state
+**Built**
+- `StoreContext` (store and products in shared state) with `storeReducer`, `StoreProvider` and a `useStore` hook
+- Storefront and CartPage now read the store name, tagline, products and WhatsApp number from context instead of the sample file
+- Seller setup form: store name, tagline, category, WhatsApp number and theme colour, with validation
+- Theme colour changes `--color-primary`, so the whole site recolours
+- The reducer already includes add, update and delete product actions, ready for the product manager
+
+**Key design decisions**
+- **Separate `StoreContext` and `CartContext`**, so a cart change does not re-render components that only read the store.
+- **The sample file is now only seed data.** The single source of truth is the store state.
+- **The setup form keeps a draft in local state** and writes to context only on Save, so the storefront never shows half-typed data.
+- **Theme presets are all dark enough for white text.** A free colour picker could produce unreadable buttons.
+- **Phone is validated with a regex** (`^[6-9]\d{9}$`) and stored with the `91` prefix.
+- **Shared form styles moved to `global.css`.** Vite CSS imports are global, not scoped, so shared rules belong in one place.
+
+**Problems I hit and how I solved them**
+
+1. **A stray `qq` typed into `cartReducer.js`.**
+   The VS Code Problems panel flagged it before I committed.
+   *Fix:* removed it and checked that Problems showed 0 and `npm run lint` passed. Habit: check the Problems panel and run lint before every commit.
+
+2. **Shared form styles were duplicated** in `CartPage.css` and `global.css` after the refactor.
+   *Fix:* kept them only in `global.css` and left page-specific layout in `CartPage.css`.
+
+**What I learned**
+- Single source of truth and refactoring without changing behaviour
+- Controlled forms with one state object and computed keys (`[name]: value`)
+- `useEffect` and its dependency array for a DOM side effect
+- `fieldset` and `legend` for accessible radio groups, and why radios are hidden with opacity, not `display: none`
+- Validation with a regex and `aria-invalid` / `aria-describedby`
+- Plain CSS in Vite is global, so BEM naming or CSS Modules prevent collisions
+- Run lint and check the Problems panel before each commit
+
+---
+
+## Next: Phase 4C, Product manager
+
+- List of the seller's products
+- Add, edit and delete products (CRUD) with form validation
+- Choose a product image
+- Then Phase 4D: live preview of the storefront while editing
 
 ---
 
@@ -239,3 +279,7 @@ A running record of how DukaanLink is being built: what I built, which problems 
 - `feat: add WhatsApp order message and wa.me URL builders`
 - `feat: add CartItem component with quantity controls`
 - `feat: add cart page with order summary and WhatsApp checkout`
+- `feat: add StoreProvider with store and product state and theme colour effect`
+- `refactor: read store and products from StoreContext`
+- `refactor: move shared form and page title styles to global.css`
+- `feat: add seller store setup form with validation and theme colour picker`
