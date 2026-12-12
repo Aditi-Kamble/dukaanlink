@@ -10,8 +10,9 @@ A running record of how DukaanLink is being built: what I built, which problems 
 | 1 | Setup: Vite + React, folders, routing, CSS tokens, sample data, GitHub | Done |
 | 2A | Storefront UI: ProductCard, ProductGrid, Navbar | Done |
 | 2B | Search and category filters | Done |
-| 3 | Cart and WhatsApp order flow | Next |
-| 4 | Seller builder (store setup, product manager, live preview) | Planned |
+| 3A | Cart state: Context API, useReducer, Add to cart, navbar badge | Done |
+| 3B | Cart page, quantity controls, WhatsApp order | Done |
+| 4 | Seller builder (store setup, product manager, live preview) | Next |
 | 5 | Persistence (localStorage, then Firebase) | Planned |
 | 6 | Themes, Hindi/Marathi toggle, dark mode | Planned |
 | 7 | PWA, accessibility, performance | Planned |
@@ -128,6 +129,12 @@ A running record of how DukaanLink is being built: what I built, which problems 
 - **`SearchBar` and `CategoryFilter` are presentational components.** They only receive props and call callbacks, which makes them reusable.
 - **`filter()` returns a new array** and never mutates the original data.
 
+**Problems I hit and how I solved them**
+
+1. **`git log` seemed stuck with `(END)` at the bottom.**
+   Git showed the output in a pager.
+   *Fix:* press `q` to leave the pager. Use `git log --oneline -5` for short output.
+
 **What I learned**
 - `useState` and why state must be updated through its setter, not assigned directly
 - Controlled inputs: React state is the single source of truth for the value
@@ -139,11 +146,78 @@ A running record of how DukaanLink is being built: what I built, which problems 
 
 ---
 
-## Next: Phase 3, Cart and WhatsApp order
+## Phase 3A: Cart state (12 Dec 2026)
 
-- Cart state with Context API and `useReducer` (add, remove, change quantity)
-- Cart page with a total
-- Build a formatted order message and open it through a `wa.me` link with the seller's number
+**Built**
+- `cartReducer` with five actions: add item, increase quantity, decrease quantity, remove item, clear cart
+- `CartContext`, `CartProvider` and a `useCart` custom hook
+- Working "Add to cart" button on every product card
+- Cart item count badge in the navbar, hidden when the cart is empty
+
+**Key design decisions**
+- **Context API instead of props drilling.** The cart is needed by the navbar, the product cards and the cart page, which sit in different parts of the tree.
+- **`useReducer` instead of `useState`.** The cart has five different state transitions, and a reducer keeps all of that logic in one pure function that is easy to test.
+- **Immutable updates.** The reducer uses `map`, `filter` and the spread operator and never mutates state, so React can detect the change.
+- **Each cart item stores a snapshot** (id, name, price, image, quantity), so the cart page does not need to look products up again. In a real app the server would re-verify prices at checkout.
+- **`totalItems` and `totalPrice` are derived with `reduce()`**, not stored in state.
+- **Context, provider and hook are in three small files** so each file exports only one kind of thing, which keeps Fast Refresh and the linter happy.
+- **`useCart` throws a clear error** when it is used outside a `CartProvider`.
+
+**What I learned**
+- Props drilling and how Context solves it, and its downside: every consumer re-renders when the value changes
+- When to choose `useReducer` over `useState`
+- Why reducers must be pure functions, and why `push()` on state is a bug
+- How the spread operator copies arrays and objects
+- How to build a custom hook that wraps `useContext`
+- How `reduce()` turns an array into a single value
+
+---
+
+## Phase 3B: Cart page and WhatsApp order (12 Dec 2026)
+
+**Built**
+- `CartItem` component with quantity controls and a remove button
+- `CartPage` with an order summary, total, customer name, optional note, and an empty-cart state
+- Name validation with an accessible error message
+- `buildWhatsAppMessage` and `buildWhatsAppUrl` utilities
+- "Order on WhatsApp" opens a `wa.me` link with a ready formatted order message (store name, customer, items with quantity and price, total, note)
+- Responsive layout: items above and summary below on mobile, side by side with a sticky summary on desktop
+
+**Key design decisions**
+- **No backend needed.** A `wa.me` deep link opens WhatsApp with the order message already written, so the seller pays nothing and setup takes minutes.
+- **The message builder is a pure function in `utils/`**, separate from the UI, so it is easy to test and reuse.
+- **`encodeURIComponent` encodes the message**, so spaces, new lines, `&` and the rupee sign cannot break the URL.
+- **The phone number is cleaned with a regex** (`replace(/\D/g, '')`) so only digits remain.
+- **Customer name and note are local state in `CartPage`**, not in Context, because only that page needs them.
+- **Early return for the empty cart** keeps the main JSX simple.
+- **`window.open` uses `noopener,noreferrer`** so the new tab cannot access my page.
+- **Dark green WhatsApp button (`#167a4a`)** instead of the brand green, because white text on the brand green has too little contrast.
+- **Quantity buttons have `aria-label`s and the quantity is an `aria-live` region**, so screen reader users hear changes.
+
+**Problems I hit and how I solved them**
+
+1. **Risk of publishing my real phone number.**
+   To test the WhatsApp flow I needed a real number in `sampleStore.whatsappNumber`, but the repository is public.
+   *Fix:* test locally with a real number, change it back to a fake one afterwards, and run `git diff src/data/sampleProducts.js` before every commit. In Phase 4 the seller will enter the number in a setup form, so no number will live in the code.
+
+**What I learned**
+- How a WhatsApp deep link (`wa.me`) works and the required phone format (country code, digits only)
+- Why URLs need encoding and what `encodeURIComponent` does
+- A first regex: `\D` matches any non-digit
+- The early return pattern for empty states
+- Passing context actions down to a presentational child through props
+- Why local state belongs next to the component that needs it
+- Basics of colour contrast and accessible form errors (`role="alert"`)
+- Never commit personal data or secrets to a public repository
+
+---
+
+## Next: Phase 4, Seller builder
+
+- Store setup form: name, tagline, WhatsApp number, theme colour
+- Product manager: add, edit and delete products (CRUD)
+- Live preview of the storefront while the seller edits
+- Move the store and product data out of the sample file into shared state
 
 ---
 
@@ -156,6 +230,12 @@ A running record of how DukaanLink is being built: what I built, which problems 
 - `feat: add ProductCard component with out-of-stock state`
 - `feat: render product grid on storefront page`
 - `feat: add responsive navbar with active link`
+- `fix: constrain product image to 4:3 box so tall photos do not stretch cards`
 - `feat: add accessible SearchBar component`
 - `feat: add CategoryFilter chips`
 - `feat: filter products by search and category with empty state`
+- `feat: add cart reducer, CartProvider and useCart hook`
+- `feat: wire Add to cart and show cart count badge in navbar`
+- `feat: add WhatsApp order message and wa.me URL builders`
+- `feat: add CartItem component with quantity controls`
+- `feat: add cart page with order summary and WhatsApp checkout`
