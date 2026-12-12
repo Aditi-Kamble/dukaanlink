@@ -1,20 +1,21 @@
 import { useState } from 'react';
-import { sampleStore, sampleProducts } from '../data/sampleProducts';
+import { useStore } from '../hooks/useStore';
 import SearchBar from '../components/SearchBar';
 import CategoryFilter from '../components/CategoryFilter';
 import ProductGrid from '../components/ProductGrid';
 import './Storefront.css';
 
 function Storefront() {
+  const { store, products } = useStore();
+
   const [searchTerm, setSearchTerm] = useState('');
   const [activeCategory, setActiveCategory] = useState('All');
 
-  // Derived data: state madhun kadhle, navin state nahi
-  const categories = ['All', ...new Set(sampleProducts.map((p) => p.category))];
+  const categories = ['All', ...new Set(products.map((p) => p.category))];
 
   const query = searchTerm.trim().toLowerCase();
 
-  const filteredProducts = sampleProducts.filter((product) => {
+  const filteredProducts = products.filter((product) => {
     const matchesCategory =
       activeCategory === 'All' || product.category === activeCategory;
 
@@ -34,8 +35,8 @@ function Storefront() {
   return (
     <section>
       <header className="store-header">
-        <h2>{sampleStore.name}</h2>
-        <p>{sampleStore.tagline}</p>
+        <h2>{store.name}</h2>
+        <p>{store.tagline}</p>
       </header>
 
       <div className="store-toolbar">
@@ -48,7 +49,7 @@ function Storefront() {
       </div>
 
       <p className="store-count">
-        {filteredProducts.length} of {sampleProducts.length} products
+        {filteredProducts.length} of {products.length} products
       </p>
 
       {filteredProducts.length > 0 ? (
