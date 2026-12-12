@@ -1,8 +1,10 @@
 import { formatPrice } from '../utils/formatPrice';
+import { useCart } from '../hooks/useCart';
 import './ProductCard.css';
 
 function ProductCard({ product }) {
   const { name, price, description, image, category, inStock } = product;
+  const { addItem } = useCart();
 
   return (
     <article className={`product-card ${inStock ? '' : 'product-card--soldout'}`}>
@@ -18,7 +20,11 @@ function ProductCard({ product }) {
 
         <div className="product-card__footer">
           <span className="product-card__price">{formatPrice(price)}</span>
-          <button className="btn" disabled={!inStock}>
+          <button
+            className="btn"
+            disabled={!inStock}
+            onClick={() => addItem(product)}
+          >
             Add to cart
           </button>
         </div>
