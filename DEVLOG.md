@@ -14,8 +14,8 @@ A running record of how DukaanLink is being built: what I built, which problems 
 | 3B | Cart page, quantity controls, WhatsApp order | Done |
 | 4A | Store state: StoreContext for store and products | Done |
 | 4B | Seller store setup form with theme colour | Done |
-| 4C | Product manager (add, edit, delete) | Next |
-| 4D | Live preview | Planned |
+| 4C | Product manager (add, edit, delete) | Done |
+| 4D | Live preview | Next |
 | 5 | Persistence (localStorage, then Firebase) | Planned |
 | 6 | Themes, Hindi/Marathi toggle, dark mode | Planned |
 | 7 | PWA, accessibility, performance | Planned |
@@ -252,12 +252,37 @@ A running record of how DukaanLink is being built: what I built, which problems 
 
 ---
 
-## Next: Phase 4C, Product manager
+## Phase 4C: Product manager (14 Dec 2026)
 
-- List of the seller's products
-- Add, edit and delete products (CRUD) with form validation
-- Choose a product image
-- Then Phase 4D: live preview of the storefront while editing
+**Built**
+- Product manager page: list of products, add, edit, delete, and a one-click in-stock toggle
+- `ProductForm` shared by add and edit, with validation, category suggestions (`datalist`) and photo upload
+- Client-side image compression: `FileReader` and `canvas` resize every photo to 800 px JPEG, so a 4 MB photo becomes about 80 KB
+- Inline delete confirmation instead of `window.confirm`
+- New categories appear as storefront chips automatically, because categories are derived from products
+
+**Key design decisions**
+- **One form for add and edit.** The `initialProduct` prop is `null` for add. The parent passes `key={editingId ?? 'new'}` so React resets the form state when switching products.
+- **Categories are case-insensitively merged** so "cakes" and "Cakes" never create two chips.
+- **Prices are whole rupees** and validated as integers, which avoids floating point surprises.
+- **Photos are stored as data URLs** because there is no backend yet. Resizing keeps them small. In production they would go to cloud storage and the state would hold a URL.
+- **Image `alt=""` in the manager list** because the product name is right next to it (decorative image).
+- **The update action merges fields**, so the stock toggle only sends `{ id, inStock }`.
+
+**Problems I hit and how I solved them**
+- (tumhala ala te lihaa)
+
+**Known limitation**
+- If a product is deleted while it is already in a customer's cart, the cart still holds its snapshot. A real app would reconcile the cart with the catalogue.
+
+**What I learned**
+- CRUD with a reducer: spread for create, `map` for update, `filter` for delete
+- Reusing one form for two modes, and resetting component state with `key`
+- Optional chaining (`?.`) and nullish coalescing (`??`), and how `??` differs from `||`
+- Lazy initial state in `useState`
+- Promises and `async/await` with `try/catch/finally`
+- `FileReader`, `canvas` and data URLs for client-side image processing
+- Accessible forms: `aria-describedby`, `role="alert"`, decorative images with empty `alt`
 
 ---
 
