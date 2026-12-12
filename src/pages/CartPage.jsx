@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useCart } from '../hooks/useCart';
-import { sampleStore } from '../data/sampleProducts';
+import { useStore } from '../hooks/useStore';
 import { formatPrice } from '../utils/formatPrice';
 import { buildWhatsAppMessage, buildWhatsAppUrl } from '../utils/whatsapp';
 import CartItem from '../components/CartItem';
@@ -18,6 +18,8 @@ function CartPage() {
     clearCart,
   } = useCart();
 
+  const { store } = useStore();
+
   const [customerName, setCustomerName] = useState('');
   const [note, setNote] = useState('');
   const [error, setError] = useState('');
@@ -31,14 +33,14 @@ function CartPage() {
     setError('');
 
     const message = buildWhatsAppMessage({
-      storeName: sampleStore.name,
+      storeName: store.name,
       customerName,
       note,
       items,
       totalPrice,
     });
 
-    const url = buildWhatsAppUrl(sampleStore.whatsappNumber, message);
+    const url = buildWhatsAppUrl(store.whatsappNumber, message);
     window.open(url, '_blank', 'noopener,noreferrer');
   }
 
