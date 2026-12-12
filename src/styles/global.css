@@ -69,3 +69,32 @@ button {
   white-space: nowrap;
   border: 0;
 }
+
+a.btn {
+  display: inline-block;
+  text-decoration: none;
+}
+
+.btn--block {
+  display: block;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  text-align: center;
+}
+
+.btn--whatsapp {
+  background: #167a4a;
+}
+
+.link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--color-muted);
+  text-decoration: underline;
+  font-size: 0.85rem;
+}
+
+.link-btn:hover {
+  color: var(--color-text);
+}
