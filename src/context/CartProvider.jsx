@@ -1,9 +1,22 @@
-import { useReducer } from 'react';
+import { useEffect, useReducer } from 'react';
 import { CartContext } from './CartContext';
 import { cartReducer, initialState } from './cartReducer';
+import { loadFromStorage, saveToStorage } from '../utils/storage';
+import { isValidCartState } from '../utils/stateValidators';
+
+const STORAGE_KEY = 'dukaanlink:cart:v1';
+
+function init(initialArg) {
+  const saved = loadFromStorage(STORAGE_KEY, null);
+  return isValidCartState(saved) ? saved : initialArg;
+}
 
 export function CartProvider({ children }) {
-  const [state, dispatch] = useReducer(cartReducer, initialState);
+  const [state, dispatch] = useReducer(cartReducer, initialState, init);
+
+  useEffect(() => {
+    saveToStorage(STORAGE_KEY, state);
+  }, [state]);
 
   // Derived values: state madhun kadhle, state madhe thevle nahit
   const totalItems = state.items.reduce((sum, item) => sum + item.quantity, 0);
