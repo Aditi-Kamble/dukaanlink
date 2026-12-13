@@ -1,3 +1,10 @@
+.product-editor {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+  align-items: start;
+}
+
 .product-form {
   display: flex;
   flex-direction: column;
@@ -15,13 +22,15 @@
   gap: var(--space-2);
 }
 
-.product-form__preview {
-  width: 100%;
-  max-width: 240px;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-  border-radius: 8px;
-  border: 1px solid var(--color-border);
+.product-editor__preview h3 {
+  margin: 0 0 0.25rem;
+}
+
+.preview-frame {
+  max-width: 280px;
+  margin-top: var(--space-2);
+  pointer-events: none;
+  user-select: none;
 }
 
 .checkbox {
@@ -41,5 +50,16 @@
 @media (min-width: 600px) {
   .product-form__row {
     grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (min-width: 1000px) {
+  .product-editor {
+    grid-template-columns: minmax(0, 560px) 280px;
+  }
+
+  .product-editor__preview {
+    position: sticky;
+    top: 5rem;
   }
 }
