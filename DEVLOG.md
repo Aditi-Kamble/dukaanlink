@@ -15,7 +15,7 @@ A running record of how DukaanLink is being built: what I built, which problems 
 | 4A | Store state: StoreContext for store and products | Done |
 | 4B | Seller store setup form with theme colour | Done |
 | 4C | Product manager (add, edit, delete) | Done |
-| 4D | Live preview | Next |
+| 4D | Live preview | Done |
 | 5 | Persistence (localStorage, then Firebase) | Planned |
 | 6 | Themes, Hindi/Marathi toggle, dark mode | Planned |
 | 7 | PWA, accessibility, performance | Planned |
@@ -283,6 +283,34 @@ A running record of how DukaanLink is being built: what I built, which problems 
 - Promises and `async/await` with `try/catch/finally`
 - `FileReader`, `canvas` and data URLs for client-side image processing
 - Accessible forms: `aria-describedby`, `role="alert"`, decorative images with empty `alt`
+
+---
+
+## Phase 4D: Live preview (14 Dec 2026)
+
+**Built**
+- `StorePreview`: a phone-frame preview of the storefront on the setup page that updates as the seller types
+- "Not saved yet" / "Saved" indicator
+- Live product card preview next to the product form, with a placeholder when no photo is chosen
+
+**Key design decisions**
+- **Preview reads the draft form state, not the saved store.** The seller sees the result before saving, and the real storefront only changes on Save.
+- **Theme colour is scoped with a CSS custom property** set on the preview container (`style={{ '--color-primary': themeColor }}`). Custom properties inherit, so only the preview recolours. This is the payoff of the design tokens from Phase 1.
+- **The preview reuses `ProductCard` and `CategoryFilter`**, so it can never drift from the real storefront.
+- **The preview is `inert`**, so it cannot be clicked, tabbed into or read twice by screen readers.
+- **"Unsaved changes" is derived** by comparing the draft with the saved store. It is not stored in state.
+- **The product preview is derived from the form** and falls back to placeholders (name, price, SVG photo) when fields are empty.
+
+**Problems I hit and how I solved them**
+- (tumhala ala te lihaa)
+
+**What I learned**
+- Draft state versus saved state
+- Scoping a CSS custom property to one subtree
+- Component reuse instead of duplicating UI
+- The `inert` attribute and why preview-only UI should not be focusable
+- Sticky positioning for side-by-side layouts
+- Derived values (unsaved flag, preview product) instead of extra state
 
 ---
 
