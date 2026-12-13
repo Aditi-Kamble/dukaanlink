@@ -5,7 +5,8 @@ import ProductForm from '../components/ProductForm';
 import './ProductManager.css';
 
 function ProductManager() {
-  const { products, addProduct, updateProduct, deleteProduct } = useStore();
+  const { products, addProduct, updateProduct, deleteProduct, storageUsedPercent } =
+    useStore();
 
   const [mode, setMode] = useState('list'); // 'list' | 'add' | 'edit'
   const [editingId, setEditingId] = useState(null);
@@ -85,6 +86,13 @@ function ProductManager() {
       {notice && (
         <p className="form-success" role="status">
           {notice}
+        </p>
+      )}
+
+      {storageUsedPercent >= 80 && (
+        <p className="form-error" role="alert">
+          Browser storage is {storageUsedPercent}% full. Remove a few photos or
+          products, or your latest changes may not be saved.
         </p>
       )}
 
