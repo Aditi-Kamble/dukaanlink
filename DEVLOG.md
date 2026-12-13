@@ -314,6 +314,36 @@ A running record of how DukaanLink is being built: what I built, which problems 
 
 ---
 
+## Phase 5A: Persistence with localStorage (14 Dec 2026)
+
+**Built**
+- `storage.js` helpers that never throw (`loadFromStorage`, `saveToStorage`)
+- Store, products and cart now survive refresh and browser restart
+- Saved data is validated before use; corrupted or outdated data falls back to the sample data
+- A warning in the product manager when browser storage is 80% full
+
+**Key design decisions**
+- **Lazy initialiser** (`useReducer(reducer, initialState, init)`) so storage is read once, not on every render.
+- **Saving happens in `useEffect`**, because reducers must stay pure and `setItem` is a side effect.
+- **Store and cart use separate versioned keys** (`dukaanlink:store:v1`, `dukaanlink:cart:v1`). A bad cart cannot break the store, and a future shape change can move to `v2`.
+- **Stored data is treated as untrusted** and validated with `isValidStoreState` and `isValidCartState`.
+- **Storage usage is derived** (`useMemo` and a percentage) instead of being kept in state. This also avoids calling `setState` inside an effect.
+- **Known limitation:** `localStorage` is per browser and per device. A customer opening the shared link cannot see the seller's data. Phase 5B moves the catalogue to Firebase.
+
+**Problems I hit and how I solved them**
+- (tumhala ala te lihaa)
+
+**What I learned**
+- `localStorage` basics: strings only, about 5 MB, synchronous, per origin
+- `JSON.stringify` and `JSON.parse`, and why every read and write needs `try/catch`
+- Lazy initial state for `useReducer`
+- Why side effects belong in `useEffect` and not in reducers
+- Validating untrusted data, and `typeof null === 'object'`
+- Inspecting and editing storage in DevTools (Application tab)
+- Saved data wins over seed data, so clear storage to see changes in the sample file
+
+---
+
 ## Commit history highlights
 
 - `chore: initial Vite + React setup`
