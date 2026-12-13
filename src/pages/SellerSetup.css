@@ -3,6 +3,13 @@
   color: var(--color-muted);
 }
 
+.setup-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+  align-items: start;
+}
+
 .setup-form {
   display: flex;
   flex-direction: column;
@@ -12,6 +19,22 @@
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
+}
+
+.setup-preview__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.setup-preview__header h3 {
+  margin: 0;
+}
+
+.status--draft {
+  background: #fef3c7;
+  color: #92400e;
 }
 
 .phone-input {
@@ -71,4 +94,15 @@
 .swatch input:focus-visible + .swatch__dot {
   outline: 2px solid var(--color-primary);
   outline-offset: 3px;
+}
+
+@media (min-width: 1000px) {
+  .setup-layout {
+    grid-template-columns: minmax(0, 520px) 380px;
+  }
+
+  .setup-preview {
+    position: sticky;
+    top: 5rem;
+  }
 }
