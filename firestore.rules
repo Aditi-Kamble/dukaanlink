@@ -1,0 +1,42 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner(storeId) {
+      return request.auth != null && request.auth.uid == storeId;
+    }
+
+    function isValidStore(data) {
+      return data.keys().hasOnly(['name', 'tagline', 'category', 'whatsappNumber', 'themeColor', 'updatedAt'])
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 40
+        && data.tagline is string && data.tagline.size() <= 120
+        && data.category is string && data.category.size() <= 40
+        && data.whatsappNumber is string && data.whatsappNumber.matches('^91[6-9][0-9]{9}$')
+        && data.themeColor is string && data.themeColor.matches('^#[0-9a-fA-F]{6}$');
+    }
+
+    function isValidProduct(data) {
+      return data.keys().hasOnly(['name', 'price', 'category', 'description', 'image', 'inStock', 'position'])
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 60
+        && data.price is number && data.price >= 1 && data.price <= 100000
+        && data.category is string && data.category.size() > 0 && data.category.size() <= 40
+        && data.description is string && data.description.size() <= 120
+        && data.image is string && data.image.size() > 0 && data.image.size() < 500000
+        && data.inStock is bool
+        && data.position is number;
+    }
+
+    match /stores/{storeId} {
+      allow get: if true;
+      allow list: if false;
+      allow create, update: if isOwner(storeId) && isValidStore(request.resource.data);
+      allow delete: if isOwner(storeId);
+
+      match /products/{productId} {
+        allow read: if true;
+        allow create, update: if isOwner(storeId) && isValidProduct(request.resource.data);
+        allow delete: if isOwner(storeId);
+      }
+    }
+  }
+}
