@@ -1,9 +1,11 @@
 import { NavLink } from 'react-router-dom';
 import { useCart } from '../hooks/useCart';
+import { useAuth } from '../hooks/useAuth';
 import './Navbar.css';
 
 function Navbar() {
   const { totalItems } = useCart();
+  const { user, isLoading, isConfigured, signInWithGoogle, logOut } = useAuth();
 
   return (
     <header className="navbar">
@@ -28,6 +30,29 @@ function Navbar() {
           <NavLink to="/seller/setup">Setup</NavLink>
           <NavLink to="/seller/products">Products</NavLink>
         </nav>
+
+        {isConfigured && !isLoading && (
+          <div className="navbar__auth">
+            {user ? (
+              <>
+                <span className="navbar__user">
+                  {user.displayName ?? user.email}
+                </span>
+                <button type="button" className="link-btn" onClick={logOut}>
+                  Sign out
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                className="btn btn--secondary"
+                onClick={signInWithGoogle}
+              >
+                Sign in with Google
+              </button>
+            )}
+          </div>
+        )}
       </div>
     </header>
   );
