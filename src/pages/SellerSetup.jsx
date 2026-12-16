@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useStore } from '../hooks/useStore';
 import StorePreview from '../components/StorePreview';
+import PublishPanel from '../components/PublishPanel';
 import './SellerSetup.css';
 
 const CATEGORIES = [
@@ -206,7 +207,10 @@ function SellerSetup() {
           )}
         </form>
 
-        <aside className="setup-preview" aria-label="Live preview of your storefront">
+        <aside
+          className="setup-preview"
+          aria-label="Live preview of your storefront"
+        >
           <div className="setup-preview__header">
             <h3>Live preview</h3>
             <span
@@ -225,6 +229,8 @@ function SellerSetup() {
           />
         </aside>
       </div>
+
+      <PublishPanel />
     </section>
   );
 }
