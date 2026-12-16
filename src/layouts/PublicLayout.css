@@ -1,0 +1,39 @@
+.navbar__brand {
+  text-decoration: none;
+}
+
+.public-site {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.public-site > main {
+  flex: 1;
+  width: 100%;
+}
+
+.public-footer {
+  padding: var(--space-3) var(--space-2);
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+
+.public-footer p {
+  margin: 0;
+}
+
+.public-footer a {
+  color: var(--color-primary);
+}
+
+.public-message {
+  text-align: center;
+  padding: var(--space-4) var(--space-2);
+}
+
+.public-message p {
+  color: var(--color-muted);
+  margin-bottom: var(--space-3);
+}
