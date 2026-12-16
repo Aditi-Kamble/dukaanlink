@@ -14,10 +14,14 @@ A running record of how DukaanLink is being built: what I built, which problems 
 | 3B | Cart page, quantity controls, WhatsApp order | Done |
 | 4A | Store state: StoreContext for store and products | Done |
 | 4B | Seller store setup form with theme colour | Done |
-| 4C | Product manager (add, edit, delete) | Done |
-| 4D | Live preview | Done |
-| 5 | Persistence (localStorage, then Firebase) | Planned |
-| 6 | Themes, Hindi/Marathi toggle, dark mode | Planned |
+| 4C | Product manager: add, edit, delete, stock toggle, photo upload | Done |
+| 4D | Live preview of the storefront and the product card | Done |
+| 5A | Persistence with localStorage | Done |
+| 5B-1 | Firebase project, SDK, environment config | Done |
+| 5B-2 | Google sign-in | Done |
+| 5B-3 | Publish to Firestore with Security Rules | Done |
+| 5B-4 | Public customer store link (`/s/<id>`) | Next |
+| 6 | Hindi/Marathi toggle, dark mode, QR code | Planned |
 | 7 | PWA, accessibility, performance | Planned |
 | 8 | Deployment, README polish, demo video, testing with real sellers | Planned |
 
@@ -183,7 +187,7 @@ A running record of how DukaanLink is being built: what I built, which problems 
 - `CartPage` with an order summary, total, customer name, optional note, and an empty-cart state
 - Name validation with an accessible error message
 - `buildWhatsAppMessage` and `buildWhatsAppUrl` utilities
-- "Order on WhatsApp" opens a `wa.me` link with a ready formatted order message (store name, customer, items with quantity and price, total, note)
+- "Order on WhatsApp" opens a `wa.me` link with a ready formatted order message (store name, customer, items with quantity and price, total, note). I tested it and the message arrived on WhatsApp.
 - Responsive layout: items above and summary below on mobile, side by side with a sticky summary on desktop
 
 **Key design decisions**
@@ -219,7 +223,7 @@ A running record of how DukaanLink is being built: what I built, which problems 
 
 **Built**
 - `StoreContext` (store and products in shared state) with `storeReducer`, `StoreProvider` and a `useStore` hook
-- Storefront and CartPage now read the store name, tagline, products and WhatsApp number from context instead of the sample file
+- Storefront and CartPage read the store name, tagline, products and WhatsApp number from context instead of the sample file
 - Seller setup form: store name, tagline, category, WhatsApp number and theme colour, with validation
 - Theme colour changes `--color-primary`, so the whole site recolours
 - The reducer already includes add, update and delete product actions, ready for the product manager
@@ -257,20 +261,20 @@ A running record of how DukaanLink is being built: what I built, which problems 
 **Built**
 - Product manager page: list of products, add, edit, delete, and a one-click in-stock toggle
 - `ProductForm` shared by add and edit, with validation, category suggestions (`datalist`) and photo upload
-- Client-side image compression: `FileReader` and `canvas` resize every photo to 800 px JPEG, so a 4 MB photo becomes about 80 KB
+- Client-side image compression: `FileReader` and `canvas` resize every photo to an 800 px JPEG, so a 4 MB photo becomes about 80 KB
 - Inline delete confirmation instead of `window.confirm`
 - New categories appear as storefront chips automatically, because categories are derived from products
 
 **Key design decisions**
 - **One form for add and edit.** The `initialProduct` prop is `null` for add. The parent passes `key={editingId ?? 'new'}` so React resets the form state when switching products.
-- **Categories are case-insensitively merged** so "cakes" and "Cakes" never create two chips.
+- **Categories are merged case-insensitively**, so "cakes" and "Cakes" never create two chips.
 - **Prices are whole rupees** and validated as integers, which avoids floating point surprises.
-- **Photos are stored as data URLs** because there is no backend yet. Resizing keeps them small. In production they would go to cloud storage and the state would hold a URL.
-- **Image `alt=""` in the manager list** because the product name is right next to it (decorative image).
+- **Photos are stored as data URLs** because there is no backend. Resizing keeps them small.
+- **The product image has `alt=""` in the manager list** because the product name is right next to it (decorative image).
 - **The update action merges fields**, so the stock toggle only sends `{ id, inStock }`.
 
-**Problems I hit and how I solved them**
-- (tumhala ala te lihaa)
+**Notes**
+- The category suggestion list also showed old values that Chrome had saved from earlier typing. That is the browser's own autofill history, not my data. It only affects my browser, so I left it as it is.
 
 **Known limitation**
 - If a product is deleted while it is already in a customer's cart, the cart still holds its snapshot. A real app would reconcile the cart with the catalogue.
@@ -290,36 +294,31 @@ A running record of how DukaanLink is being built: what I built, which problems 
 
 **Built**
 - `StorePreview`: a phone-frame preview of the storefront on the setup page that updates as the seller types
-- "Not saved yet" / "Saved" indicator
-- Live product card preview next to the product form, with a placeholder when no photo is chosen
+- A "Not saved yet" / "Saved" indicator
+- A live product card preview next to the product form, with a placeholder when no photo is chosen
 
 **Key design decisions**
-- **Preview reads the draft form state, not the saved store.** The seller sees the result before saving, and the real storefront only changes on Save.
-- **Theme colour is scoped with a CSS custom property** set on the preview container (`style={{ '--color-primary': themeColor }}`). Custom properties inherit, so only the preview recolours. This is the payoff of the design tokens from Phase 1.
+- **The preview reads the draft form state, not the saved store.** The seller sees the result before saving, and the real storefront only changes on Save.
+- **The theme colour is scoped with a CSS custom property** set on the preview container (`style={{ '--color-primary': themeColor }}`). Custom properties inherit, so only the preview recolours. This is the payoff of the design tokens from Phase 1.
 - **The preview reuses `ProductCard` and `CategoryFilter`**, so it can never drift from the real storefront.
 - **The preview is `inert`**, so it cannot be clicked, tabbed into or read twice by screen readers.
 - **"Unsaved changes" is derived** by comparing the draft with the saved store. It is not stored in state.
-- **The product preview is derived from the form** and falls back to placeholders (name, price, SVG photo) when fields are empty.
-
-**Problems I hit and how I solved them**
-- (tumhala ala te lihaa)
 
 **What I learned**
 - Draft state versus saved state
 - Scoping a CSS custom property to one subtree
 - Component reuse instead of duplicating UI
-- The `inert` attribute and why preview-only UI should not be focusable
+- The `inert` attribute, and why preview-only UI should not be focusable
 - Sticky positioning for side-by-side layouts
-- Derived values (unsaved flag, preview product) instead of extra state
 
 ---
 
-## Phase 5A: Persistence with localStorage (14 Dec 2026)
+## Phase 5A: Persistence with localStorage (15 Dec 2026)
 
 **Built**
 - `storage.js` helpers that never throw (`loadFromStorage`, `saveToStorage`)
-- Store, products and cart now survive refresh and browser restart
-- Saved data is validated before use; corrupted or outdated data falls back to the sample data
+- Store, products and cart survive a refresh and a browser restart
+- Saved data is validated before use. Corrupted or outdated data falls back to the sample data.
 - A warning in the product manager when browser storage is 80% full
 
 **Key design decisions**
@@ -328,41 +327,119 @@ A running record of how DukaanLink is being built: what I built, which problems 
 - **Store and cart use separate versioned keys** (`dukaanlink:store:v1`, `dukaanlink:cart:v1`). A bad cart cannot break the store, and a future shape change can move to `v2`.
 - **Stored data is treated as untrusted** and validated with `isValidStoreState` and `isValidCartState`.
 - **Storage usage is derived** (`useMemo` and a percentage) instead of being kept in state. This also avoids calling `setState` inside an effect.
-- **Known limitation:** `localStorage` is per browser and per device. A customer opening the shared link cannot see the seller's data. Phase 5B moves the catalogue to Firebase.
-
-**Problems I hit and how I solved them**
-- (tumhala ala te lihaa)
+- **Known limitation:** `localStorage` is per browser and per device, so a customer cannot see the seller's data. That is why Phase 5B moves the catalogue to Firebase.
 
 **What I learned**
 - `localStorage` basics: strings only, about 5 MB, synchronous, per origin
 - `JSON.stringify` and `JSON.parse`, and why every read and write needs `try/catch`
 - Lazy initial state for `useReducer`
 - Why side effects belong in `useEffect` and not in reducers
-- Validating untrusted data, and `typeof null === 'object'`
+- Validating untrusted data, and the fact that `typeof null === 'object'`
 - Inspecting and editing storage in DevTools (Application tab)
-- Saved data wins over seed data, so clear storage to see changes in the sample file
+- Saved data wins over seed data, so clear storage to see changes made in the sample file
+
+---
+
+## Phase 5B-1 and 5B-2: Firebase setup and sign-in (15 Dec 2026)
+
+**Built**
+- Firebase project (Spark plan), Google sign-in enabled, Firestore created in `asia-south1`
+- `src/lib/firebase.js` reads the config from `VITE_` environment variables, with a local-only fallback
+- `AuthProvider` and `useAuth` with `onAuthStateChanged`, a loading state and error handling
+- Sign in and sign out in the navbar
+
+**Key design decisions**
+- **Draft and published model.** The seller edits a draft locally (`localStorage`) and publishes to Firestore. Customers only see published data, and the existing code stays almost unchanged.
+- **Photos stay in Firestore** as resized data URLs instead of Cloud Storage, so no paid plan or card is needed.
+- **The app runs without Firebase.** If the environment variables are missing, sign-in is hidden.
+- **The config lives in `.env.local`** (ignored by Git) with a committed `.env.example`. The Firebase web `apiKey` is not a secret, since protection comes from Security Rules.
+- **The auth listener is cleaned up** (`return unsubscribe`) to avoid a memory leak.
+- **`isLoading` hides the buttons** until Firebase has restored the session, so there is no flicker.
+
+**Problems I hit and how I solved them**
+
+1. **The Firebase console demanded 2-step verification** before I could open it.
+   *Fix:* turned on 2-step verification on my Google account (the page first asked me to confirm with a passkey) and saved the backup codes.
+
+2. **The new console has no obvious Web `</>` icon.**
+   *Fix:* used "+ Add app" and chose Web.
+
+3. **`npm run dev` failed with "Found another Vite dev process".**
+   A server was already running in another terminal, and new Vite versions refuse to start a second one for the same project.
+   *Fix:* used the server that was already running (Vite restarts it automatically when `.env.local` changes) and did not use `--bypass-lock`.
+
+**What I learned**
+- Firebase project setup: Authentication, Firestore, web app config
+- Environment variables in Vite (`VITE_` prefix)
+- `onAuthStateChanged` as a subscription, and why it needs a cleanup function
+- Graceful degradation when configuration is missing
+
+---
+
+## Phase 5B-3: Publish with Firestore Security Rules (16 Dec 2026)
+
+**Built**
+- Firestore data model: `stores/{uid}` with a `products` subcollection
+- Security Rules: anyone can read a store by id, nobody can list all stores, only the owner can write, and every write is validated (types, lengths, price range, photo size, allowed fields)
+- `storePublisher` service using an atomic `writeBatch`, which also deletes products the seller removed
+- Publish panel on the setup page: publish, update, unpublish and a copy-link button
+- Checked in the Firebase console that the store document and all its products arrived (8 sample products and one product I added myself)
+
+**Key design decisions**
+- **Products live in a subcollection** because a Firestore document is limited to 1 MiB and photos are stored as data URLs.
+- **The document id is the seller's uid**, which makes the ownership rule one line.
+- **`list` is denied** so nobody can scrape every store.
+- **Rules validate on the server side**, because client validation can be bypassed.
+- **Draft and published are separate.** Customers only see what the seller published.
+- **Publishing is capped at 30 products** to stay under the batch size limit.
+- **The seller is told that the WhatsApp number becomes public** when published.
+
+**Problems I hit and how I solved them**
+
+1. **`git add` failed with "pathspec did not match any files"** (for `usePublishedStore.js` and `firestore.rules`).
+   I ran the commit commands before I had created those files. The rules were already published in the Firebase console, but the `firestore.rules` file did not exist in my project.
+   *Fix:* create the file first (copy the rules from the console), save it, and only then commit. Rule: create the file, save, test, then commit, and run `git status` before committing.
+
+**What I learned**
+- Security Rules: `request.auth`, `request.resource.data`, `hasOnly`, and why server-side validation matters
+- Batched writes are atomic, and deleting a parent document does not delete its subcollection
+- Race-condition cleanup in `useEffect` with a `cancelled` flag
+- The rules of hooks (no hooks after an early return)
+- Why a public database needs rules that match how the app is used
+
+---
+
+## Next: Phase 5B-4, public customer store link
+
+- A `/s/<id>` page that loads the published store and products from Firestore
+- A separate layout for customers, without the seller's links
+- A separate cart for each store, and orders sent to the published WhatsApp number
+- Loading, not-found and error states, and a 404 page
+
+## After that
+
+- **Phase 6:** Hindi and Marathi toggle, dark mode, QR code for the store link
+- **Phase 7:** installable PWA, performance (Lighthouse), accessibility audit
+- **Phase 8:** deployment, README with screenshots, demo video, testing with real sellers
 
 ---
 
 ## Commit history highlights
 
 - `chore: initial Vite + React setup`
-- `style: add design tokens and global CSS`
 - `feat: add routing with placeholder pages`
-- `feat: add sample store and product data`
 - `feat: add ProductCard component with out-of-stock state`
-- `feat: render product grid on storefront page`
-- `feat: add responsive navbar with active link`
 - `fix: constrain product image to 4:3 box so tall photos do not stretch cards`
-- `feat: add accessible SearchBar component`
-- `feat: add CategoryFilter chips`
 - `feat: filter products by search and category with empty state`
 - `feat: add cart reducer, CartProvider and useCart hook`
-- `feat: wire Add to cart and show cart count badge in navbar`
-- `feat: add WhatsApp order message and wa.me URL builders`
-- `feat: add CartItem component with quantity controls`
 - `feat: add cart page with order summary and WhatsApp checkout`
 - `feat: add StoreProvider with store and product state and theme colour effect`
-- `refactor: read store and products from StoreContext`
-- `refactor: move shared form and page title styles to global.css`
 - `feat: add seller store setup form with validation and theme colour picker`
+- `feat: add product manager with add, edit, delete and stock toggle`
+- `feat: show live storefront preview and unsaved indicator on setup page`
+- `feat: persist store and products in localStorage with lazy init and usage tracking`
+- `feat: add Firebase SDK, env-based config and local-only fallback`
+- `feat: add AuthProvider with Google sign-in and session restore`
+- `feat: add Firestore security rules (public read, owner-only validated writes)`
+- `feat: add store publisher service using atomic batch writes`
+- `feat: add publish panel with share link, update and unpublish`
