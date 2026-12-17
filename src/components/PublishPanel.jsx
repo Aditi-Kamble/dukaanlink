@@ -7,6 +7,8 @@ import {
   unpublishStore,
   MAX_PUBLISH_PRODUCTS,
 } from '../services/storePublisher';
+import { getStoreUrl } from '../utils/storeUrl';
+import StoreQrCode from './StoreQrCode';
 import './PublishPanel.css';
 
 function describeError(error) {
@@ -32,7 +34,7 @@ function PublishPanel() {
 
   const uid = user?.uid ?? null;
   const showPublished = Boolean(uid) && isPublished;
-  const storeUrl = uid ? `${window.location.origin}/s/${uid}` : '';
+  const storeUrl = uid ? getStoreUrl(uid) : '';
 
   useEffect(() => {
     if (!uid) {
@@ -161,7 +163,11 @@ function PublishPanel() {
           onClick={handlePublish}
           disabled={isBusy}
         >
-          {isBusy ? 'Working...' : showPublished ? 'Update published store' : 'Publish store'}
+          {isBusy
+            ? 'Working...'
+            : showPublished
+              ? 'Update published store'
+              : 'Publish store'}
         </button>
 
         {showPublished && !confirmUnpublish && (
@@ -210,15 +216,23 @@ function PublishPanel() {
       )}
 
       {showPublished && (
-        <div className="field">
-          <label htmlFor="store-url">Your store link</label>
-          <div className="publish-panel__link">
-            <input id="store-url" type="text" readOnly value={storeUrl} />
-            <button type="button" className="btn btn--secondary" onClick={handleCopy}>
-              {copied ? 'Copied' : 'Copy'}
-            </button>
+        <>
+          <div className="field">
+            <label htmlFor="store-url">Your store link</label>
+            <div className="publish-panel__link">
+              <input id="store-url" type="text" readOnly value={storeUrl} />
+              <button
+                type="button"
+                className="btn btn--secondary"
+                onClick={handleCopy}
+              >
+                {copied ? 'Copied' : 'Copy'}
+              </button>
+            </div>
           </div>
-        </div>
+
+          <StoreQrCode url={storeUrl} storeName={store.name} />
+        </>
       )}
     </section>
   );
