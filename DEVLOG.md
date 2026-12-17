@@ -20,9 +20,11 @@ A running record of how DukaanLink is being built: what I built, which problems 
 | 5B-1 | Firebase project, SDK, environment config | Done |
 | 5B-2 | Google sign-in | Done |
 | 5B-3 | Publish to Firestore with Security Rules | Done |
-| 5B-4 | Public customer store link (`/s/<id>`) | Next |
-| 6 | Hindi/Marathi toggle, dark mode, QR code | Planned |
-| 7 | PWA, accessibility, performance | Planned |
+| 5B-4 | Public customer store link (`/s/<id>`) | Done |
+| 6A | Dark mode | Done |
+| 6B | QR code for the store link | Done |
+| 6C | Hindi and Marathi | Done |
+| 7 | PWA, accessibility, performance | Next |
 | 8 | Deployment, README polish, demo video, testing with real sellers | Planned |
 
 ---
@@ -409,16 +411,120 @@ A running record of how DukaanLink is being built: what I built, which problems 
 
 ---
 
-## Next: Phase 5B-4, public customer store link
 
-- A `/s/<id>` page that loads the published store and products from Firestore
-- A separate layout for customers, without the seller's links
-- A separate cart for each store, and orders sent to the published WhatsApp number
-- Loading, not-found and error states, and a 404 page
+## Phase 5B-4: Public customer store link (16 Dec 2026)
+
+**Built**
+- `/s/:storeId` customer storefront and cart, loaded from Firestore
+- `StorefrontView` and `CartView` as presentational components used by both the seller and public pages
+- `SellerLayout` and `PublicLayout` with nested routes, `<Outlet />` and `useOutletContext`
+- `usePublishedStore` hook with loading, not-found, error and ready states
+- A separate cart for each store (`dukaanlink:cart:<storeId>`), and a 404 page
+
+**Key design decisions**
+- **Presentational components take data through props**, so the same UI serves the draft (local) and the published (Firestore) data.
+- **The public theme colour is a scoped CSS variable** on the public wrapper, so it never touches the seller's own theme. The colour is validated with a regex before use because it comes from the network.
+- **`key={storeId}`** remounts the shell when the store changes, so no state leaks between stores.
+- **Each store has its own cart storage key**, so items from two stores never mix.
+- **Orders use the published store's number**, not the seller's local draft.
+
+**What I learned**
+- Layout routes, nested routes, `useParams` and `<Outlet context>`
+- Designing UI states: loading, not found, error and ready
+- Nested providers and how an inner provider shadows an outer one
+- Testing as a customer with an incognito window
+
+---
+
+## Phase 6A: Dark mode (17 Dec 2026)
+
+**Built**
+- Dark theme with a toggle in the seller and customer headers
+- The theme follows the system setting until the user chooses, then remembers the choice
+- No flash of the wrong theme on load
+
+**Key design decisions**
+- **Colours already lived in CSS variables**, so dark mode is one `:root[data-theme='dark']` block and no component CSS was rewritten.
+- **A small inline script in `index.html`** sets `data-theme` before React loads, which prevents a flash of the light theme.
+- **The choice is saved only when the user toggles**, so people who never choose keep following their system setting.
+- **A seller's dark brand colour is unreadable as text on a dark background**, so a separate `--color-primary-text` token uses `color-mix()` to lighten it. Buttons keep the original colour.
+- **`--color-primary-text` is declared again on the public site and the preview**, because a custom property that uses `var()` is resolved on the element where it is declared, not where it is used.
+- **All dark overrides live in one `dark.css`**, loaded after the other styles.
+- **The toggle is a button with a changing `aria-label`**, and the emoji is hidden from screen readers.
+
+**Problems I hit and how I solved them**
+- (tumhala ala te lihaa)
+
+**What I learned**
+- `data-theme`, `prefers-color-scheme` and `color-scheme`
+- Why theme flashes happen and how an inline script prevents them
+- Custom property inheritance and where `var()` is resolved
+- `color-mix()` for deriving accessible colours
+
+---
+
+## Phase 6B: QR code for the store link (17 Dec 2026)
+
+**Built**
+- A QR code under the store link after publishing, with a "Download QR image" button
+- A configurable public base URL (`VITE_PUBLIC_BASE_URL`)
+
+**Key design decisions**
+- **The QR is drawn on a canvas and exported with `toDataURL`**, so no server is needed.
+- **The QR stays black on white in dark mode** and has a quiet-zone margin, because scanners need that contrast.
+- **The base URL comes from an environment variable**, because a QR that encodes `localhost` is useless on a phone. After deployment it will hold the real domain.
+- **Error correction level M** so a slightly damaged print still scans.
+
+**Problems I hit and how I solved them**
+- (tumhala ala te lihaa, jase hotspot test)
+
+**What I learned**
+- How QR codes encode a URL, quiet zones and error correction
+- Canvas export with `toDataURL` and a download link
+- `useRef` to reach a DOM element
+- Why environment-based configuration matters for development versus production
+
+---
+
+## Phase 6C: Hindi and Marathi (17 Dec 2026)
+
+**Built**
+- A language switcher (English, हिन्दी, मराठी) in the seller and customer headers
+- Translated customer UI: header, store page, search, filters, product cards, cart and errors
+- The WhatsApp order message is written in the selected language
+- The choice is saved, the browser language is used the first time, and `<html lang>` follows it
+
+**Key design decisions**
+- **A small custom i18n layer** (dictionaries, a pure `translate()` function, a context and a `useLanguage` hook) instead of a library, so I understand every line. A bigger app would use `react-i18next` or FormatJS for plurals, ICU messages and lazy-loaded languages.
+- **Keys, not strings.** Components call `t('cart.total')`, and English is the fallback when a key is missing in another language.
+- **Interpolation instead of string concatenation** (`'{total} पैकी {shown}'`), because word order differs between languages.
+- **Plurals are avoided by wording** ("Items in cart: {count}").
+- **Translated text is never stored in state.** The cart error is a boolean, so the message changes language immediately.
+- **The 'All' filter keeps an internal value** and only its label is translated.
+- **`buildWhatsAppMessage` receives its labels as an argument**, so it stays a pure function that does not depend on the language.
+- **Seller-written content** (store name, product names, categories) is not translated. UI text and user content are separate things.
+- **A development-only check** warns in the console when Hindi or Marathi miss a key.
+- **`<html lang>` is updated** so screen readers and browsers use the right language, and Devanagari text gets a taller line height.
+- **Numbers keep Latin digits** for clarity.
+- **Scope:** customer pages and headers are translated. The seller pages (setup, products, forms) are still English.
+
+**Problems I hit and how I solved them**
+- (tumhala ala te lihaa)
+
+**What I learned**
+- i18n basics: keys, interpolation, fallback and the `lang` attribute
+- Why strings must not be concatenated, and why translated text must not live in state
+- Keeping UI text separate from user content
+- Passing labels into a pure function so it stays testable
+- A dev-time completeness check for translations
+
+**Known limitation**
+- Seller pages are not translated yet. The same dictionary system can be extended to them.
+
+---
 
 ## After that
 
-- **Phase 6:** Hindi and Marathi toggle, dark mode, QR code for the store link
 - **Phase 7:** installable PWA, performance (Lighthouse), accessibility audit
 - **Phase 8:** deployment, README with screenshots, demo video, testing with real sellers
 
