@@ -1,12 +1,15 @@
 import { NavLink } from 'react-router-dom';
 import { useCart } from '../hooks/useCart';
 import { useAuth } from '../hooks/useAuth';
+import { useLanguage } from '../hooks/useLanguage';
+import LanguageSwitcher from './LanguageSwitcher';
 import ThemeToggle from './ThemeToggle';
 import './Navbar.css';
 
 function Navbar() {
   const { totalItems } = useCart();
   const { user, isLoading, isConfigured, signInWithGoogle, logOut } = useAuth();
+  const { t } = useLanguage();
 
   return (
     <header className="navbar">
@@ -14,25 +17,26 @@ function Navbar() {
         <span className="navbar__brand">DukaanLink</span>
 
         <nav className="navbar__links">
-          <NavLink to="/" end>Store</NavLink>
+          <NavLink to="/" end>{t('nav.store')}</NavLink>
 
           <NavLink to="/cart">
-            Cart
+            {t('nav.cart')}
             {totalItems > 0 && (
               <span
                 className="navbar__badge"
-                aria-label={`${totalItems} items in cart`}
+                aria-label={t('cart.badge', { count: totalItems })}
               >
                 {totalItems}
               </span>
             )}
           </NavLink>
 
-          <NavLink to="/seller/setup">Setup</NavLink>
-          <NavLink to="/seller/products">Products</NavLink>
+          <NavLink to="/seller/setup">{t('nav.setup')}</NavLink>
+          <NavLink to="/seller/products">{t('nav.products')}</NavLink>
         </nav>
 
         <div className="navbar__auth">
+          <LanguageSwitcher />
           <ThemeToggle />
 
           {isConfigured && !isLoading && (
@@ -42,7 +46,7 @@ function Navbar() {
                   {user.displayName ?? user.email}
                 </span>
                 <button type="button" className="link-btn" onClick={logOut}>
-                  Sign out
+                  {t('auth.signOut')}
                 </button>
               </>
             ) : (
@@ -51,7 +55,7 @@ function Navbar() {
                 className="btn btn--secondary"
                 onClick={signInWithGoogle}
               >
-                Sign in with Google
+                {t('auth.signIn')}
               </button>
             )
           )}

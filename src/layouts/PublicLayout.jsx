@@ -1,7 +1,9 @@
 import { Link, NavLink, Outlet, useParams } from 'react-router-dom';
 import { CartProvider } from '../context/CartProvider';
 import { useCart } from '../hooks/useCart';
+import { useLanguage } from '../hooks/useLanguage';
 import { usePublishedStore } from '../hooks/usePublishedStore';
+import LanguageSwitcher from '../components/LanguageSwitcher';
 import ThemeToggle from '../components/ThemeToggle';
 import '../components/Navbar.css';
 import './PublicLayout.css';
@@ -10,6 +12,7 @@ const DEFAULT_COLOR = '#0f766e';
 
 function PublicHeader({ storeName, basePath }) {
   const { totalItems } = useCart();
+  const { t } = useLanguage();
 
   return (
     <header className="navbar">
@@ -20,15 +23,15 @@ function PublicHeader({ storeName, basePath }) {
 
         <nav className="navbar__links">
           <NavLink to={basePath} end>
-            Store
+            {t('nav.store')}
           </NavLink>
 
           <NavLink to={`${basePath}/cart`}>
-            Cart
+            {t('nav.cart')}
             {totalItems > 0 && (
               <span
                 className="navbar__badge"
-                aria-label={`${totalItems} items in cart`}
+                aria-label={t('cart.badge', { count: totalItems })}
               >
                 {totalItems}
               </span>
@@ -37,6 +40,7 @@ function PublicHeader({ storeName, basePath }) {
         </nav>
 
         <div className="navbar__auth">
+          <LanguageSwitcher />
           <ThemeToggle />
         </div>
       </div>
@@ -45,12 +49,14 @@ function PublicHeader({ storeName, basePath }) {
 }
 
 function StatusMessage({ title, children }) {
+  const { t } = useLanguage();
+
   return (
     <main className="container public-message">
       <h1>{title}</h1>
       <p>{children}</p>
       <Link to="/" className="btn">
-        Go to DukaanLink
+        {t('public.goHome')}
       </Link>
     </main>
   );
@@ -58,28 +64,29 @@ function StatusMessage({ title, children }) {
 
 function PublicStoreShell({ storeId }) {
   const { status, store, products } = usePublishedStore(storeId);
+  const { t } = useLanguage();
   const basePath = `/s/${storeId}`;
 
   if (status === 'loading') {
     return (
       <main className="container public-message">
-        <p role="status">Loading store...</p>
+        <p role="status">{t('public.loading')}</p>
       </main>
     );
   }
 
   if (status === 'not-found') {
     return (
-      <StatusMessage title="Store not found">
-        This store link is not active. Please check the link with the seller.
+      <StatusMessage title={t('public.notFoundTitle')}>
+        {t('public.notFoundText')}
       </StatusMessage>
     );
   }
 
   if (status === 'error') {
     return (
-      <StatusMessage title="Could not load the store">
-        Check your internet connection and try again.
+      <StatusMessage title={t('public.errorTitle')}>
+        {t('public.errorText')}
       </StatusMessage>
     );
   }
@@ -100,7 +107,7 @@ function PublicStoreShell({ storeId }) {
 
         <footer className="public-footer">
           <p>
-            Powered by <Link to="/">DukaanLink</Link>
+            {t('public.poweredBy')} <Link to="/">DukaanLink</Link>
           </p>
         </footer>
       </div>
