@@ -1,8 +1,10 @@
 import { formatPrice } from '../utils/formatPrice';
+import { useLanguage } from '../hooks/useLanguage';
 import './CartItem.css';
 
 function CartItem({ item, onIncrease, onDecrease, onRemove }) {
   const { id, name, price, image, quantity } = item;
+  const { t } = useLanguage();
 
   return (
     <li className="cart-item">
@@ -10,7 +12,9 @@ function CartItem({ item, onIncrease, onDecrease, onRemove }) {
 
       <div className="cart-item__info">
         <h3 className="cart-item__name">{name}</h3>
-        <p className="cart-item__price">{formatPrice(price)} each</p>
+        <p className="cart-item__price">
+          {t('cartItem.each', { price: formatPrice(price) })}
+        </p>
 
         <div className="cart-item__controls">
           <div className="qty">
@@ -18,7 +22,7 @@ function CartItem({ item, onIncrease, onDecrease, onRemove }) {
               type="button"
               className="qty__btn"
               onClick={() => onDecrease(id)}
-              aria-label={`Decrease quantity of ${name}`}
+              aria-label={t('cartItem.decrease', { name })}
             >
               −
             </button>
@@ -29,7 +33,7 @@ function CartItem({ item, onIncrease, onDecrease, onRemove }) {
               type="button"
               className="qty__btn"
               onClick={() => onIncrease(id)}
-              aria-label={`Increase quantity of ${name}`}
+              aria-label={t('cartItem.increase', { name })}
             >
               +
             </button>
@@ -40,7 +44,7 @@ function CartItem({ item, onIncrease, onDecrease, onRemove }) {
             className="link-btn"
             onClick={() => onRemove(id)}
           >
-            Remove
+            {t('cartItem.remove')}
           </button>
         </div>
       </div>

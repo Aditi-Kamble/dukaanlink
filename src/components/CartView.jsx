@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useCart } from '../hooks/useCart';
+import { useLanguage } from '../hooks/useLanguage';
 import { formatPrice } from '../utils/formatPrice';
 import { buildWhatsAppMessage, buildWhatsAppUrl } from '../utils/whatsapp';
 import CartItem from './CartItem';
@@ -16,25 +17,33 @@ function CartView({ store, shopPath }) {
     removeItem,
     clearCart,
   } = useCart();
+  const { t } = useLanguage();
 
   const [customerName, setCustomerName] = useState('');
   const [note, setNote] = useState('');
-  const [error, setError] = useState('');
+  // Translated text nahi, fakt boolean. Render veli t() vaparto
+  const [showNameError, setShowNameError] = useState(false);
 
   function handleOrder() {
     if (customerName.trim() === '') {
-      setError('Please enter your name so the seller knows who the order is from.');
+      setShowNameError(true);
       return;
     }
 
-    setError('');
+    setShowNameError(false);
 
     const message = buildWhatsAppMessage({
-      storeName: store.name,
       customerName,
       note,
       items,
       totalPrice,
+      labels: {
+        title: t('order.title', { store: store.name }),
+        customer: t('order.customer'),
+        total: t('order.total'),
+        note: t('order.note'),
+        footer: t('order.footer'),
+      },
     });
 
     const url = buildWhatsAppUrl(store.whatsappNumber, message);
@@ -44,10 +53,10 @@ function CartView({ store, shopPath }) {
   if (items.length === 0) {
     return (
       <section className="cart-empty">
-        <h2 className="page-title">Your cart is empty</h2>
-        <p>Add something delicious from the store to get started.</p>
+        <h2 className="page-title">{t('cart.emptyTitle')}</h2>
+        <p>{t('cart.emptyText')}</p>
         <Link to={shopPath} className="btn">
-          Browse products
+          {t('cart.browse')}
         </Link>
       </section>
     );
@@ -55,7 +64,7 @@ function CartView({ store, shopPath }) {
 
   return (
     <section>
-      <h2 className="page-title">Your cart</h2>
+      <h2 className="page-title">{t('cart.title')}</h2>
 
       <div className="cart-layout">
         <ul className="cart-list">
@@ -71,43 +80,43 @@ function CartView({ store, shopPath }) {
         </ul>
 
         <aside className="cart-summary">
-          <h3>Order summary</h3>
+          <h3>{t('cart.summary')}</h3>
 
           <div className="cart-summary__row">
-            <span>Items</span>
+            <span>{t('cart.items')}</span>
             <span>{totalItems}</span>
           </div>
           <div className="cart-summary__row cart-summary__total">
-            <span>Total</span>
+            <span>{t('cart.total')}</span>
             <span>{formatPrice(totalPrice)}</span>
           </div>
 
           <div className="field">
-            <label htmlFor="customer-name">Your name</label>
+            <label htmlFor="customer-name">{t('cart.nameLabel')}</label>
             <input
               id="customer-name"
               type="text"
               value={customerName}
               onChange={(event) => setCustomerName(event.target.value)}
-              placeholder="e.g. Rahul"
+              placeholder={t('cart.namePlaceholder')}
               autoComplete="name"
             />
           </div>
 
           <div className="field">
-            <label htmlFor="order-note">Note for the seller (optional)</label>
+            <label htmlFor="order-note">{t('cart.noteLabel')}</label>
             <textarea
               id="order-note"
               rows="3"
               value={note}
               onChange={(event) => setNote(event.target.value)}
-              placeholder="Delivery time, message on cake, etc."
+              placeholder={t('cart.notePlaceholder')}
             />
           </div>
 
-          {error && (
+          {showNameError && (
             <p className="form-error" role="alert">
-              {error}
+              {t('cart.nameError')}
             </p>
           )}
 
@@ -116,11 +125,11 @@ function CartView({ store, shopPath }) {
             className="btn btn--whatsapp btn--block"
             onClick={handleOrder}
           >
-            Order on WhatsApp
+            {t('cart.orderWhatsapp')}
           </button>
 
           <button type="button" className="link-btn" onClick={clearCart}>
-            Clear cart
+            {t('cart.clear')}
           </button>
         </aside>
       </div>

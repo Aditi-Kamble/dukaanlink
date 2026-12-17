@@ -1,11 +1,12 @@
 import { formatPrice } from './formatPrice';
 
+// Labels bahercun yetat: function bhashe shi nirpeksha ani test karayla sopa
 export function buildWhatsAppMessage({
-  storeName,
   customerName,
   note,
   items,
   totalPrice,
+  labels,
 }) {
   const lines = items.map(
     (item, index) =>
@@ -15,20 +16,20 @@ export function buildWhatsAppMessage({
   );
 
   const parts = [
-    `*New order for ${storeName}*`,
+    `*${labels.title}*`,
     '',
-    `Customer: ${customerName.trim()}`,
+    `${labels.customer}: ${customerName.trim()}`,
     '',
     ...lines,
     '',
-    `*Total: ${formatPrice(totalPrice)}*`,
+    `*${labels.total}: ${formatPrice(totalPrice)}*`,
   ];
 
   if (note.trim() !== '') {
-    parts.push('', `Note: ${note.trim()}`);
+    parts.push('', `${labels.note}: ${note.trim()}`);
   }
 
-  parts.push('', 'Sent via DukaanLink');
+  parts.push('', labels.footer);
 
   return parts.join('\n');
 }
