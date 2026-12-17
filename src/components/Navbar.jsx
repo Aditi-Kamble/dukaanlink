@@ -1,6 +1,7 @@
 import { NavLink } from 'react-router-dom';
 import { useCart } from '../hooks/useCart';
 import { useAuth } from '../hooks/useAuth';
+import ThemeToggle from './ThemeToggle';
 import './Navbar.css';
 
 function Navbar() {
@@ -31,9 +32,11 @@ function Navbar() {
           <NavLink to="/seller/products">Products</NavLink>
         </nav>
 
-        {isConfigured && !isLoading && (
-          <div className="navbar__auth">
-            {user ? (
+        <div className="navbar__auth">
+          <ThemeToggle />
+
+          {isConfigured && !isLoading && (
+            user ? (
               <>
                 <span className="navbar__user">
                   {user.displayName ?? user.email}
@@ -50,9 +53,9 @@ function Navbar() {
               >
                 Sign in with Google
               </button>
-            )}
-          </div>
-        )}
+            )
+          )}
+        </div>
       </div>
     </header>
   );

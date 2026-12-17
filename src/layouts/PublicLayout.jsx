@@ -2,6 +2,7 @@ import { Link, NavLink, Outlet, useParams } from 'react-router-dom';
 import { CartProvider } from '../context/CartProvider';
 import { useCart } from '../hooks/useCart';
 import { usePublishedStore } from '../hooks/usePublishedStore';
+import ThemeToggle from '../components/ThemeToggle';
 import '../components/Navbar.css';
 import './PublicLayout.css';
 
@@ -34,6 +35,10 @@ function PublicHeader({ storeName, basePath }) {
             )}
           </NavLink>
         </nav>
+
+        <div className="navbar__auth">
+          <ThemeToggle />
+        </div>
       </div>
     </header>
   );
