@@ -1,0 +1,5 @@
+/* Devanagari akshar unche astat, line-height jast */
+body:lang(hi),
+body:lang(mr) {
+  line-height: 1.7;
+}
