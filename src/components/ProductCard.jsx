@@ -1,16 +1,20 @@
 import { formatPrice } from '../utils/formatPrice';
 import { useCart } from '../hooks/useCart';
+import { useLanguage } from '../hooks/useLanguage';
 import './ProductCard.css';
 
 function ProductCard({ product }) {
   const { name, price, description, image, category, inStock } = product;
   const { addItem } = useCart();
+  const { t } = useLanguage();
 
   return (
     <article className={`product-card ${inStock ? '' : 'product-card--soldout'}`}>
       <div className="product-card__image-wrap">
         <img src={image} alt={name} loading="lazy" />
-        {!inStock && <span className="product-card__badge">Out of stock</span>}
+        {!inStock && (
+          <span className="product-card__badge">{t('product.outOfStock')}</span>
+        )}
       </div>
 
       <div className="product-card__body">
@@ -25,7 +29,7 @@ function ProductCard({ product }) {
             disabled={!inStock}
             onClick={() => addItem(product)}
           >
-            Add to cart
+            {t('product.addToCart')}
           </button>
         </div>
       </div>

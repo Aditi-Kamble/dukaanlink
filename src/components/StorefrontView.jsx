@@ -1,10 +1,12 @@
 import { useState } from 'react';
+import { useLanguage } from '../hooks/useLanguage';
 import SearchBar from './SearchBar';
 import CategoryFilter from './CategoryFilter';
 import ProductGrid from './ProductGrid';
 import '../pages/Storefront.css';
 
 function StorefrontView({ store, products }) {
+  const { t } = useLanguage();
   const [searchTerm, setSearchTerm] = useState('');
   const [activeCategory, setActiveCategory] = useState('All');
 
@@ -46,16 +48,19 @@ function StorefrontView({ store, products }) {
       </div>
 
       <p className="store-count">
-        {filteredProducts.length} of {products.length} products
+        {t('store.count', {
+          shown: filteredProducts.length,
+          total: products.length,
+        })}
       </p>
 
       {filteredProducts.length > 0 ? (
         <ProductGrid products={filteredProducts} />
       ) : (
         <div className="empty-state">
-          <p>No products found. Try a different search or category.</p>
+          <p>{t('store.empty')}</p>
           <button className="btn" onClick={clearFilters}>
-            Clear filters
+            {t('store.clearFilters')}
           </button>
         </div>
       )}
