@@ -1,14 +1,17 @@
+import { lazy } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import SellerLayout from './layouts/SellerLayout';
 import PublicLayout from './layouts/PublicLayout';
 import Storefront from './pages/Storefront';
 import CartPage from './pages/CartPage';
-import SellerSetup from './pages/SellerSetup';
-import ProductManager from './pages/ProductManager';
 import PublicStorefront from './pages/PublicStorefront';
 import PublicCartPage from './pages/PublicCartPage';
 import NotFound from './pages/NotFound';
 import UpdatePrompt from './components/UpdatePrompt';
+
+// Fakt seller ne ya pages var gela tarach download hotat
+const SellerSetup = lazy(() => import('./pages/SellerSetup'));
+const ProductManager = lazy(() => import('./pages/ProductManager'));
 
 function App() {
   return (
