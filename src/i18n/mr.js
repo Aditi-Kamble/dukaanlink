@@ -60,6 +60,13 @@ const mr = {
   'order.total': 'एकूण',
   'order.note': 'निरोप',
   'order.footer': 'DukaanLink द्वारे पाठवले',
+
+    'app.loading': 'लोड होत आहे...',
+  'pwa.install': 'ॲप इन्स्टॉल करा',
+  'pwa.updateAvailable': 'नवीन आवृत्ती उपलब्ध आहे.',
+  'pwa.reload': 'पुन्हा लोड करा',
+  'pwa.offlineReady': 'ॲप आता ऑफलाइनही चालू शकते.',
+  'pwa.close': 'बंद करा',
 };
 
 export default mr;

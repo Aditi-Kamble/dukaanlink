@@ -60,6 +60,13 @@ const en = {
   'order.total': 'Total',
   'order.note': 'Note',
   'order.footer': 'Sent via DukaanLink',
+
+    'app.loading': 'Loading...',
+  'pwa.install': 'Install app',
+  'pwa.updateAvailable': 'A new version is available.',
+  'pwa.reload': 'Reload now',
+  'pwa.offlineReady': 'The app is ready to work offline.',
+  'pwa.close': 'Close',
 };
 
 export default en;

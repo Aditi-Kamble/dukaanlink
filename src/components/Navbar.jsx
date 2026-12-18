@@ -2,6 +2,7 @@ import { NavLink } from 'react-router-dom';
 import { useCart } from '../hooks/useCart';
 import { useAuth } from '../hooks/useAuth';
 import { useLanguage } from '../hooks/useLanguage';
+import InstallButton from './InstallButton';
 import LanguageSwitcher from './LanguageSwitcher';
 import ThemeToggle from './ThemeToggle';
 import './Navbar.css';
@@ -36,6 +37,7 @@ function Navbar() {
         </nav>
 
         <div className="navbar__auth">
+          <InstallButton />
           <LanguageSwitcher />
           <ThemeToggle />
 

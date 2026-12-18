@@ -60,6 +60,13 @@ const hi = {
   'order.total': 'कुल',
   'order.note': 'संदेश',
   'order.footer': 'DukaanLink से भेजा गया',
+
+    'app.loading': 'लोड हो रहा है...',
+  'pwa.install': 'ऐप इंस्टॉल करें',
+  'pwa.updateAvailable': 'नया संस्करण उपलब्ध है।',
+  'pwa.reload': 'फिर से लोड करें',
+  'pwa.offlineReady': 'ऐप अब ऑफ़लाइन भी चल सकता है।',
+  'pwa.close': 'बंद करें',
 };
 
 export default hi;
