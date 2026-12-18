@@ -24,7 +24,9 @@ A running record of how DukaanLink is being built: what I built, which problems 
 | 6A | Dark mode | Done |
 | 6B | QR code for the store link | Done |
 | 6C | Hindi and Marathi | Done |
-| 7 | PWA, accessibility, performance | Next |
+| 7A | Installable PWA | Done |
+| 7B |  Performance | Done |
+| 7C | Accessibility | Next |
 | 8 | Deployment, README polish, demo video, testing with real sellers | Planned |
 
 ---
@@ -523,9 +525,74 @@ A running record of how DukaanLink is being built: what I built, which problems 
 
 ---
 
+## Phase 7A: Installable PWA (18 Dec 2026)
+
+**Built**
+- Web app manifest, generated icons (including a maskable icon) and a Workbox service worker through `vite-plugin-pwa`
+- The app can be installed from the browser and opens in its own window
+- The app shell works offline
+- A "new version available, reload" prompt, and an "Install app" button in the seller navbar
+
+**Key design decisions**
+- **`registerType: 'prompt'`** so a seller who is filling a form is never reloaded by a silent update.
+- **Firestore requests are not cached by the service worker.** Firestore has its own connection and offline layer, and caching live data would show stale stores.
+- **Product images use a `CacheFirst` runtime cache** (60 files, 30 days). The app shell is precached at build time.
+- **`navigateFallback` to `index.html`** so deep links such as `/s/<id>` work offline for the app shell.
+- **The install button is only in the seller navbar.** There is one static manifest with `start_url: '/'`, so installing from a customer page would open the seller app.
+- **The offline behaviour was tested on a production build**, because service workers do not run in the dev server.
+
+**Problems I hit and how I solved them**
+1. **`logo.svg` was an empty file (0 bytes)** and VS Code showed "An error occurred while loading the image". The file had been created but the SVG code was never saved into it. *Fix:* pasted the SVG and checked that the file size was no longer 0 B.
+2. **npm printed `install-scripts` warnings** for `@firebase/util` and `protobufjs`. Newer npm does not run install scripts automatically. They are not needed by the app, so I did not approve them.
+3. **A second `npm run preview` / dev server was refused** ("another Vite process"). *Fix:* only one Vite server per project at a time.
+
+**What I learned**
+- Web app manifest, service workers, precache and runtime caching, and cache strategies
+- The install flow (`beforeinstallprompt`) and maskable icons
+- How to inspect a PWA in DevTools (Application tab: Manifest, Service workers, Cache storage)
+- Why offline tests must run on a production build
+
+---
+
+## Phase 7B: Performance (18 Dec 2026)
+
+**Built**
+- Seller pages (`SellerSetup`, `ProductManager`) are loaded lazily with `React.lazy` and `Suspense`, so customers do not download them
+
+**Measured**
+
+| Metric | Before | After |
+|---|---|---|
+| Main JavaScript | 904.41 kB | 869.10 kB |
+| Main JavaScript (gzip) | 276.98 kB | 266.01 kB |
+| Lazy chunks | none | `SellerSetup` 26.82 kB, `ProductManager` 9.31 kB |
+
+Lighthouse (mobile, production build, incognito):
+
+| Page | Performance | Accessibility | Best Practices | SEO |
+|---|---|---|---|---|
+| `/` | ___ | ___ | ___ | ___ |
+| `/s/<id>` | ___ | ___ | ___ | ___ |
+
+**Key design decisions**
+- **One `Suspense` boundary in `SellerLayout`** covers every lazy seller page.
+- **The layouts and the public pages stay eager** because customers need them immediately.
+- **I measured before and after** instead of guessing. The saving is about 4%, because most of the bundle is Firebase, which customers also need.
+
+**What I learned**
+- Code splitting with `React.lazy`, dynamic `import()` and `Suspense`
+- Reading Vite's build output (raw and gzip sizes)
+- Running Lighthouse correctly: production build, incognito, mobile, several runs
+- Core Web Vitals (LCP, CLS, INP)
+
+**Next improvement**
+- Keep Firebase Auth out of the customer bundle (separate the auth code from the Firestore code and load it only on seller routes).
+
+---
+
 ## After that
 
-- **Phase 7:** installable PWA, performance (Lighthouse), accessibility audit
+- **Phase 7C:** accessibility audit
 - **Phase 8:** deployment, README with screenshots, demo video, testing with real sellers
 
 ---
