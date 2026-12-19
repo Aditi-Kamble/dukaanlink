@@ -7,6 +7,7 @@ import CartPage from './pages/CartPage';
 import PublicStorefront from './pages/PublicStorefront';
 import PublicCartPage from './pages/PublicCartPage';
 import NotFound from './pages/NotFound';
+import SkipLink from './components/SkipLink';
 import UpdatePrompt from './components/UpdatePrompt';
 
 // Fakt seller ne ya pages var gela tarach download hotat
@@ -16,6 +17,8 @@ const ProductManager = lazy(() => import('./pages/ProductManager'));
 function App() {
   return (
     <>
+      <SkipLink />
+
       <Routes>
         <Route path="/s/:storeId" element={<PublicLayout />}>
           <Route index element={<PublicStorefront />} />

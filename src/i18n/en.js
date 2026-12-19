@@ -67,6 +67,8 @@ const en = {
   'pwa.reload': 'Reload now',
   'pwa.offlineReady': 'The app is ready to work offline.',
   'pwa.close': 'Close',
+
+    'a11y.skip': 'Skip to main content',
 };
 
 export default en;

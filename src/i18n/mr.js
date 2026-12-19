@@ -67,6 +67,8 @@ const mr = {
   'pwa.reload': 'पुन्हा लोड करा',
   'pwa.offlineReady': 'ॲप आता ऑफलाइनही चालू शकते.',
   'pwa.close': 'बंद करा',
+
+    'a11y.skip': 'मुख्य मजकुराकडे जा',
 };
 
 export default mr;

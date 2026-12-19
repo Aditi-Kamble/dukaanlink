@@ -67,6 +67,8 @@ const hi = {
   'pwa.reload': 'फिर से लोड करें',
   'pwa.offlineReady': 'ऐप अब ऑफ़लाइन भी चल सकता है।',
   'pwa.close': 'बंद करें',
+
+    'a11y.skip': 'मुख्य सामग्री पर जाएँ',
 };
 
 export default hi;

@@ -1,6 +1,7 @@
-import { Link, NavLink, Outlet, useParams } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation, useParams } from 'react-router-dom';
 import { CartProvider } from '../context/CartProvider';
 import { useCart } from '../hooks/useCart';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useLanguage } from '../hooks/useLanguage';
 import { usePublishedStore } from '../hooks/usePublishedStore';
 import LanguageSwitcher from '../components/LanguageSwitcher';
@@ -65,7 +66,15 @@ function StatusMessage({ title, children }) {
 function PublicStoreShell({ storeId }) {
   const { status, store, products } = usePublishedStore(storeId);
   const { t } = useLanguage();
+  const { pathname } = useLocation();
   const basePath = `/s/${storeId}`;
+
+  const isCartPage = pathname.endsWith('/cart');
+  const pageTitle =
+    status === 'ready'
+      ? `${isCartPage ? `${t('nav.cart')} · ` : ''}${store.name} · DukaanLink`
+      : 'DukaanLink';
+  useDocumentTitle(pageTitle);
 
   if (status === 'loading') {
     return (
@@ -101,7 +110,7 @@ function PublicStoreShell({ storeId }) {
       <div className="public-site" style={{ '--color-primary': themeColor }}>
         <PublicHeader storeName={store.name} basePath={basePath} />
 
-        <main className="container">
+        <main id="main-content" tabIndex={-1} className="container">
           <Outlet context={{ store, products, storeId }} />
         </main>
 
