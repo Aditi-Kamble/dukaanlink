@@ -26,8 +26,8 @@ A running record of how DukaanLink is being built: what I built, which problems 
 | 6C | Hindi and Marathi | Done |
 | 7A | Installable PWA | Done |
 | 7B |  Performance | Done |
-| 7C | Accessibility | Next |
-| 8 | Deployment, README polish, demo video, testing with real sellers | Planned |
+| 7C | Accessibility | Done |
+| 8 | Deployment, README polish, demo video, testing with real sellers | Next |
 
 ---
 
@@ -590,9 +590,37 @@ Lighthouse (mobile, production build, incognito):
 
 ---
 
+## Phase 7C: Accessibility (19 Dec 2026)
+
+**Built**
+- A "Skip to main content" link that appears on the first Tab press
+- A page title for every page (store name and page name), translated into the selected language
+- Respect for the "reduce motion" system setting
+- Larger tap targets for text buttons
+- `robots.txt` (seller pages are not indexed)
+
+**Measured**
+- Lighthouse (mobile, local production preview): Accessibility 100 and Best Practices 100 on both the seller page and the customer page, SEO 92. Performance was 61 (seller) and 49 (customer) on the uncompressed local preview server, so I will measure again on the deployed site.
+
+**Key design decisions**
+- **Automatic tools catch only part of the problems**, so I also tested with the keyboard only, at 200% zoom, with axe DevTools, and with different theme colours in dark mode.
+- **The skip link moves focus to `<main tabIndex={-1}>`** with JavaScript and does not change the URL, so it does not fight the router.
+- **Page titles come from hooks in the layouts**, and the customer layout waits for the store data before using the store name.
+- **Hooks are called before any early return** in the public layout, as the rules of hooks require.
+
+**Problems I hit and how I solved them**
+- (tumhala ala te lihaa)
+
+**What I learned**
+- What automatic accessibility audits miss, and how to test with a keyboard and a screen reader
+- Skip links, focus management and `tabIndex={-1}`
+- `prefers-reduced-motion`, target size (WCAG 2.2) and `document.title`
+- Why Lighthouse numbers from a local preview server are not the final truth
+
+---
+
 ## After that
 
-- **Phase 7C:** accessibility audit
 - **Phase 8:** deployment, README with screenshots, demo video, testing with real sellers
 
 ---
