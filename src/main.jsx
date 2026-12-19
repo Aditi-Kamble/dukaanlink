@@ -10,6 +10,7 @@ import { CartProvider } from './context/CartProvider';
 import './styles/global.css';
 import './styles/dark.css';
 import './styles/i18n.css';
+import './styles/a11y.css';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

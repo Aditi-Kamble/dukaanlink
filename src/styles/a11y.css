@@ -1,0 +1,21 @@
+/* Jyanna animations tras detat tyancha setting respect kara */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Chhote text buttons mothe (tap target) */
+.link-btn {
+  padding: 0.5rem 0.25rem;
+}
+
+/* main la focus code ne detat (skip link), outline nako */
+#main-content:focus {
+  outline: none;
+}
