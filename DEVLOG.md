@@ -609,7 +609,7 @@ Lighthouse (mobile, production build, incognito):
 - **Hooks are called before any early return** in the public layout, as the rules of hooks require.
 
 **Problems I hit and how I solved them**
-- (tumhala ala te lihaa)
+- - **axe DevTools found one serious issue** on the setup page: the QR code had `role="img"` on a wrapper while the canvas inside had no name. Lighthouse missed it because the QR only appears after publishing. *Fix:* moved `role="img"` and `aria-label` onto the canvas itself, and re-scanned to 0 issues.
 
 **What I learned**
 - What automatic accessibility audits miss, and how to test with a keyboard and a screen reader
