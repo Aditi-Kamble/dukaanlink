@@ -30,11 +30,7 @@ function StoreQrCode({ url, storeName }) {
 
   return (
     <div className="store-qr">
-      <div
-        className="store-qr__code"
-        role="img"
-        aria-label={`QR code that opens ${storeName}`}
-      >
+      <div className="store-qr__code">
         <QRCodeCanvas
           ref={canvasRef}
           value={url}
@@ -43,6 +39,8 @@ function StoreQrCode({ url, storeName }) {
           level="M"
           bgColor="#ffffff"
           fgColor="#000000"
+          role="img"
+          aria-label={`QR code that opens ${storeName}`}
           style={{ width: '100%', height: 'auto' }}
         />
       </div>
