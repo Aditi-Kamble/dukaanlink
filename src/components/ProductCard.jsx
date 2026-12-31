@@ -3,7 +3,7 @@ import { useCart } from '../hooks/useCart';
 import { useLanguage } from '../hooks/useLanguage';
 import './ProductCard.css';
 
-function ProductCard({ product }) {
+function ProductCard({ product, priority = false }) {
   const { name, price, description, image, category, inStock } = product;
   const { addItem } = useCart();
   const { t } = useLanguage();
@@ -11,7 +11,15 @@ function ProductCard({ product }) {
   return (
     <article className={`product-card ${inStock ? '' : 'product-card--soldout'}`}>
       <div className="product-card__image-wrap">
-        <img src={image} alt={name} loading="lazy" />
+        <img
+          src={image}
+          alt={name}
+          width="800"
+          height="600"
+          loading={priority ? 'eager' : 'lazy'}
+          fetchPriority={priority ? 'high' : undefined}
+          decoding="async"
+        />
         {!inStock && (
           <span className="product-card__badge">{t('product.outOfStock')}</span>
         )}

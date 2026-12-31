@@ -4,8 +4,8 @@ import './ProductGrid.css';
 function ProductGrid({ products }) {
   return (
     <div className="product-grid">
-      {products.map((product) => (
-        <ProductCard key={product.id} product={product} />
+      {products.map((product, index) => (
+        <ProductCard key={product.id} product={product} priority={index < 2} />
       ))}
     </div>
   );
